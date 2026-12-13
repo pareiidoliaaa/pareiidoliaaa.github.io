@@ -1097,6 +1097,7 @@ images:
       description: ''
       collections:
         - featured
+        - spotlight
         - art
     exif:
       fNumber: 4.5

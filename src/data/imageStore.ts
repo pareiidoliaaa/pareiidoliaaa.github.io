@@ -28,7 +28,9 @@ const imageModules = import.meta.glob('/src/**/*.{jpg,jpeg,png,gif}', {
 const defaultGalleryPath = 'src/gallery/gallery.yaml';
 
 export const featuredCollectionId = 'featured';
-const builtInCollections = [featuredCollectionId];
+/** Photos shown larger in the gallery, across two columns. */
+export const spotlightCollectionId = 'spotlight';
+const builtInCollections = [featuredCollectionId, spotlightCollectionId];
 
 /**
  * Options for retrieving images from the gallery

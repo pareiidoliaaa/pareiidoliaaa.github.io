@@ -48,6 +48,7 @@ const filters = [{ id: 'all', name: 'All' }, ...collections];
 						data-h={photo.height}
 						data-sub={photo.sub}
 						data-collections={photo.collectionIds.join(' ')}
+						data-spotlight={photo.spotlight ? '' : undefined}
 						aria-label="View photo full screen"
 					>
 						{photo.placeholder && (

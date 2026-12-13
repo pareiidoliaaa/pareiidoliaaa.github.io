@@ -1,7 +1,7 @@
 import { getImage } from 'astro:assets';
 import sharp from 'sharp';
 import type { Collection, Image } from './galleryData';
-import { featuredCollectionId } from './imageStore';
+import { featuredCollectionId, spotlightCollectionId } from './imageStore';
 
 /** A photo prepared for rendering: optimised URLs, sizes and display captions. */
 export interface Photo {
@@ -10,6 +10,8 @@ export interface Photo {
 	/** Display name of the first real collection the photo belongs to. */
 	sub: string;
 	collectionIds: string[];
+	/** Shown larger in the gallery, across two columns. */
+	spotlight: boolean;
 	width: number;
 	height: number;
 	ratio: number;
@@ -66,7 +68,9 @@ export const preparePhotos = async (
 	return Promise.all(
 		images.map(async (image) => {
 			const { width, height } = image.src;
-			const ids = image.collections.filter((id) => id !== featuredCollectionId);
+			const ids = image.collections.filter(
+				(id) => id !== featuredCollectionId && id !== spotlightCollectionId,
+			);
 			const widths = clampWidths(options.widths, width);
 			const urls = await Promise.all(widths.map((w) => optimised(image, w)));
 			return {
@@ -74,6 +78,7 @@ export const preparePhotos = async (
 				description: image.description,
 				sub: ids.length ? (names.get(ids[0]) ?? ids[0]) : '',
 				collectionIds: ids,
+				spotlight: image.collections.includes(spotlightCollectionId),
 				width,
 				height,
 				ratio: width / height,
