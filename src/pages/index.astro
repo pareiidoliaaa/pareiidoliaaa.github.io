@@ -47,7 +47,7 @@ const photos = await preparePhotos(selected, collections, {
 </MainLayout>
 
 <script>
-	// One photo at a time, crossfading on its own; a click or the arrow keys move on.
+	// One photo at a time in a window that reshapes itself; a click or the arrow keys move on.
 	const DELAY = 6500;
 	let slides: HTMLElement[] = [];
 	let stage: HTMLElement | null = null;
@@ -69,7 +69,17 @@ const photos = await preparePhotos(selected, collections, {
 	function show(n: number) {
 		if (!slides.length) return;
 		const prev = slides[index];
+		const target = slides[(n + slides.length) % slides.length];
 		slides.forEach((s) => s.classList.remove('is-leaving'));
+		// A photo still held underneath (going straight back to it) starts again
+		// from clear, so it fades in like any other.
+		if (target !== prev) {
+			target.style.transition = 'none';
+			target.style.opacity = '0';
+			void target.offsetWidth;
+			target.style.transition = '';
+			target.style.opacity = '';
+		}
 		prev.classList.remove('is-on');
 		prev.classList.add('is-leaving');
 		prev.setAttribute('aria-hidden', 'true');
@@ -82,7 +92,7 @@ const photos = await preparePhotos(selected, collections, {
 			prev.removeEventListener('transitionend', putAway);
 		};
 		prev.addEventListener('transitionend', putAway);
-		// The window takes the next photo's shape (used by the morph transition).
+		// The window takes the next photo's shape.
 		stage?.style.setProperty('--wr', ratioOf(next));
 		// Make sure the next photo loads before its turn comes.
 		const after = slides[(index + 1) % slides.length].querySelector('img');
@@ -97,9 +107,6 @@ const photos = await preparePhotos(selected, collections, {
 		slides = stage ? [...stage.querySelectorAll<HTMLElement>('.slide')] : [];
 		index = 0;
 		if (!stage) return;
-		// ?fx=... tries another transition (see the styles for the choices).
-		const fx = new URLSearchParams(location.search).get('fx');
-		if (fx) stage.dataset.fx = fx;
 		if (slides[0]) stage.style.setProperty('--wr', ratioOf(slides[0]));
 		stage.addEventListener('click', () => show(index + 1));
 		schedule();
