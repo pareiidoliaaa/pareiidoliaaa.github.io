@@ -43,6 +43,8 @@
 }
 
 html {
+	/* Painted on the root too, so nothing white shows through between pages. */
+	background: var(--bg);
 	scrollbar-gutter: stable;
 	-webkit-text-size-adjust: 100%;
 	scroll-behavior: smooth;
@@ -59,6 +61,20 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
 	transition: background-color 0.5s var(--ease-out);
+}
+
+/* Like a printed book: clicking around never highlights words or lifts a photo
+   into a drag. Only the About text stays selectable, to copy from. */
+body {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+} {
+	-webkit-user-drag: none;
+}
+.prose {
+	-webkit-user-select: text;
+	user-select: text;
 }
 
 h1,
@@ -781,6 +797,26 @@ html:has(.scene) .cue::after {
 		opacity: 0;
 		transform: translateY(14px);
 	}
+}
+
+::view-transition {
+	background: var(--bg);
+}
+
+/* The side bar stays perfectly still while the page beside it changes. */
+.nav {
+	view-transition-name: site-nav;
+}
+/* A theme switch reveals the whole page at once, the side bar included. */
+html[data-theme-switch] .nav {
+	view-transition-name: none;
+}
+::view-transition-group(site-nav),
+::view-transition-new(site-nav) {
+	animation: none;
+}
+::view-transition-old(site-nav) {
+	display: none;
 }
 
 ::view-transition-old(root) {

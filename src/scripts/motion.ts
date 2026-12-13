@@ -357,6 +357,10 @@ function bindOnce() {
 	if (bound) return;
 	bound = true;
 	initLightbox();
+	// Photos and links are clicked, never dragged off the page.
+	document.addEventListener('dragstart', (e) => {
+		if (e.target instanceof Element && e.target.closest('a, img')) e.preventDefault();
+	});
 	window.addEventListener(
 		'scroll',
 		() => {
