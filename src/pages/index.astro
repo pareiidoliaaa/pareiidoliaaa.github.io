@@ -71,8 +71,8 @@ const photos = await preparePhotos(selected, collections, {
 		prev.setAttribute('aria-hidden', 'true');
 		index = (n + slides.length) % slides.length;
 		const next = slides[index];
-		// Once the new photo is fully in, the old one can go.
-		next.addEventListener('transitionend', () => prev.classList.remove('is-leaving'), {
+		// Once the old photo has dissolved, it is simply put away.
+		prev.addEventListener('transitionend', () => prev.classList.remove('is-leaving'), {
 			once: true,
 		});
 		// Make sure the next photo loads before its turn comes.

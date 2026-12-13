@@ -319,12 +319,13 @@ main {
 	z-index: 2;
 	opacity: 1;
 }
-/* The photo going away stays solid underneath while the next one fades in over it,
-   so the background never flashes through. */
+/* The photo going away stays underneath and starts to dissolve a moment after the
+   next begins over it: where they overlap the new one is already nearly solid, so
+   nothing flashes through, and any edge of the old one beyond it melts away. */
 .slide.is-leaving {
 	z-index: 1;
-	opacity: 1;
-	transition: none;
+	opacity: 0;
+	transition: opacity 1.3s var(--ease-zen) 0.35s;
 }
 
 /* The photo's own box, as large as fits: holds the silhouette while it loads. */
