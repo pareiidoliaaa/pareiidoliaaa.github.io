@@ -305,18 +305,6 @@ main {
 	cursor: pointer;
 }
 
-/* One window holds the photos and changes its shape from one to the next,
-   the photos crossfading inside it: nothing is ever left standing outside
-   the frame, and each photo ends uncropped at its own proportions. */
-@property --wr {
-	syntax: '<number>';
-	inherits: true;
-	initial-value: 1;
-}
-.stage {
-	transition: --wr 1.1s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
 .slide {
 	position: absolute;
 	inset: 0;
@@ -325,24 +313,26 @@ main {
 	place-items: center;
 	container-type: size;
 	opacity: 0;
-	transition: opacity 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+	transition: opacity 1.3s var(--ease-zen);
 }
 .slide.is-on {
 	z-index: 2;
 	opacity: 1;
 }
-/* The photo going away stays solid under the one fading in, inside the same
-   window, so the paper never shows through. */
+/* The photo going away stays underneath and starts to dissolve a moment after the
+   next begins over it: where they overlap the new one is already nearly solid, so
+   nothing flashes through, and any edge of the old one beyond it melts away. */
 .slide.is-leaving {
 	z-index: 1;
-	opacity: 1;
-	transition: none;
+	opacity: 0;
+	transition: opacity 1.3s var(--ease-zen) 0.35s;
 }
-/* The window: as large as fits, in the current photo's proportions. */
+
+/* The photo's own box, as large as fits: holds the silhouette while it loads. */
 .pic {
 	position: relative;
-	width: min(100cqw, calc(100cqh * var(--wr)));
-	aspect-ratio: var(--wr);
+	width: min(100cqw, calc(100cqh * var(--r)));
+	aspect-ratio: var(--r);
 	overflow: hidden;
 }
 .pic img {

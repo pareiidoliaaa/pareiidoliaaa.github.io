@@ -47,14 +47,12 @@ const photos = await preparePhotos(selected, collections, {
 </MainLayout>
 
 <script>
-	// One photo at a time in a window that reshapes itself; a click or the arrow keys move on.
+	// One photo at a time, dissolving into the next; a click or the arrow keys move on.
 	const DELAY = 6500;
 	let slides: HTMLElement[] = [];
 	let stage: HTMLElement | null = null;
 	let index = 0;
 
-	const ratioOf = (s: HTMLElement) =>
-		s.querySelector<HTMLElement>('.pic')?.style.getPropertyValue('--r') || '1';
 	let timer: number | undefined;
 
 	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,8 +90,6 @@ const photos = await preparePhotos(selected, collections, {
 			prev.removeEventListener('transitionend', putAway);
 		};
 		prev.addEventListener('transitionend', putAway);
-		// The window takes the next photo's shape.
-		stage?.style.setProperty('--wr', ratioOf(next));
 		// Make sure the next photo loads before its turn comes.
 		const after = slides[(index + 1) % slides.length].querySelector('img');
 		if (after) after.loading = 'eager';
@@ -107,7 +103,6 @@ const photos = await preparePhotos(selected, collections, {
 		slides = stage ? [...stage.querySelectorAll<HTMLElement>('.slide')] : [];
 		index = 0;
 		if (!stage) return;
-		if (slides[0]) stage.style.setProperty('--wr', ratioOf(slides[0]));
 		stage.addEventListener('click', () => show(index + 1));
 		schedule();
 	}
