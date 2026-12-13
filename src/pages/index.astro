@@ -19,17 +19,27 @@ const photos = await preparePhotos(selected, collections, {
 		{
 			photos.map((photo, i) => (
 				<figure class={`slide${i === 0 ? ' is-on' : ''}`} aria-hidden={i === 0 ? 'false' : 'true'}>
-					<img
-						src={photo.thumb}
-						srcset={photo.srcset}
-						sizes="(min-width: 900px) 80vw, 100vw"
-						width={photo.width}
-						height={photo.height}
-						alt=""
-						loading={i < 2 ? 'eager' : 'lazy'}
-						fetchpriority={i === 0 ? 'high' : undefined}
-						decoding="async"
-					/>
+					<div class="pic" style={`--r:${photo.ratio.toFixed(4)}`}>
+						{photo.placeholder && (
+							<span
+								class="ph"
+								style={`background-image:url(${photo.placeholder})`}
+								aria-hidden="true"
+							/>
+						)}
+						<img
+							src={photo.thumb}
+							srcset={photo.srcset}
+							sizes="(min-width: 900px) 80vw, 100vw"
+							width={photo.width}
+							height={photo.height}
+							alt=""
+							loading={i < 2 ? 'eager' : 'lazy'}
+							fetchpriority={i === 0 ? 'high' : undefined}
+							decoding="async"
+							data-fade
+						/>
+					</div>
 				</figure>
 			))
 		}
@@ -38,7 +48,7 @@ const photos = await preparePhotos(selected, collections, {
 
 <script>
 	// One photo at a time, crossfading on its own; a click or the arrow keys move on.
-	const DELAY = 5500;
+	const DELAY = 6500;
 	let slides: HTMLElement[] = [];
 	let index = 0;
 	let timer: number | undefined;

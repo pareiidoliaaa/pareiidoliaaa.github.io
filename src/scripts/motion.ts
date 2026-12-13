@@ -53,7 +53,8 @@ function initImages() {
 			img.classList.add('instant');
 			done();
 		} else {
-			img.addEventListener('load', done, { once: true });
+			// Reveal only once fully decoded, so it never paints half-drawn.
+			img.addEventListener('load', () => img.decode().then(done, done), { once: true });
 			img.addEventListener('error', done, { once: true });
 		}
 	});

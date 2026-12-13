@@ -1,4 +1,5 @@
 import { getImage } from 'astro:assets';
+import sharp from 'sharp';
 import type { Collection, Image } from './galleryData';
 import { featuredCollectionId } from './imageStore';
 
@@ -18,6 +19,8 @@ export interface Photo {
 	srcset: string;
 	/** Largest optimised URL, used by the lightbox. */
 	full: string;
+	/** A tiny blurred copy, inlined, shown in the photo's place while it loads. */
+	placeholder: string;
 }
 
 interface PrepareOptions {
@@ -40,6 +43,18 @@ const optimised = async (image: Image, width: number) => {
 		quality: 82,
 	});
 	return result.src;
+};
+
+/** A 24px copy as an inline data URI: the photo's shape and colours before it arrives. */
+const placeholderOf = async (image: Image): Promise<string> => {
+	const file = (image.src as Image['src'] & { fsPath?: string }).fsPath;
+	if (!file) return '';
+	try {
+		const buf = await sharp(file).rotate().resize(24).webp({ quality: 45 }).toBuffer();
+		return `data:image/webp;base64,${buf.toString('base64')}`;
+	} catch {
+		return '';
+	}
 };
 
 export const preparePhotos = async (
@@ -65,6 +80,7 @@ export const preparePhotos = async (
 				thumb: await optimised(image, options.thumbWidth),
 				srcset: urls.map((url, i) => `${url} ${widths[i]}w`).join(', '),
 				full: await optimised(image, options.fullWidth),
+				placeholder: await placeholderOf(image),
 			};
 		}),
 	);

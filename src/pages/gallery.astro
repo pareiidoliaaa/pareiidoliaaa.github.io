@@ -50,6 +50,13 @@ const filters = [{ id: 'all', name: 'All' }, ...collections];
 						data-collections={photo.collectionIds.join(' ')}
 						aria-label="View photo full screen"
 					>
+						{photo.placeholder && (
+							<span
+								class="ph"
+								style={`background-image:url(${photo.placeholder})`}
+								aria-hidden="true"
+							/>
+						)}
 						<img
 							src={photo.thumb}
 							srcset={photo.srcset}

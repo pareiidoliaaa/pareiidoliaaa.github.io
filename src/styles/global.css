@@ -17,6 +17,8 @@
 	/* Apple-style curves: a long, soft landing and a gentle spring. */
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+	/* Calm: eases in and out evenly, nothing snaps. */
+	--ease-zen: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 
 	--nav-h: 56px;
 	--side: 0px;
@@ -69,7 +71,9 @@ body {
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-tap-highlight-color: transparent;
-} {
+}
+a,
+img {
 	-webkit-user-drag: none;
 }
 .prose {
@@ -122,15 +126,33 @@ img {
 }
 
 /* Images fade in once decoded instead of popping. */
+/* A photo settles in over its own blurred silhouette, like mist clearing. */
 .js img[data-fade] {
 	opacity: 0;
-	transition: opacity 0.45s var(--ease-out);
+	filter: blur(6px);
+	transition:
+		opacity 0.9s var(--ease-zen),
+		filter 1.2s var(--ease-zen);
 }
 .js img[data-fade].is-loaded {
 	opacity: 1;
+	filter: none;
 }
 .js img[data-fade].instant {
 	transition: none;
+}
+
+/* The silhouette: a tiny copy of the photo, softened, filling the photo's own shape. */
+.ph {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+	filter: blur(20px);
+	transform: scale(1.08);
+}
+.ph + img {
+	position: relative;
 }
 
 /* Elements revealed as they enter the viewport. */
@@ -287,8 +309,11 @@ main {
 	position: absolute;
 	inset: 0;
 	margin: 0;
+	display: grid;
+	place-items: center;
+	container-type: size;
 	opacity: 0;
-	transition: opacity 1.6s var(--ease-out);
+	transition: opacity 1.8s var(--ease-zen);
 }
 .slide.is-on {
 	z-index: 2;
@@ -302,13 +327,19 @@ main {
 	transition: none;
 }
 
-.slide img {
+/* The photo's own box, as large as fits: holds the silhouette while it loads. */
+.pic {
+	position: relative;
+	width: min(100cqw, calc(100cqh * var(--r)));
+	aspect-ratio: var(--r);
+	overflow: hidden;
+}
+.pic img {
 	width: 100%;
 	height: 100%;
 	max-width: none;
-	object-fit: contain;
+	object-fit: cover;
 }
-
 html:has(.stage) .footer {
 	display: none;
 }
@@ -694,6 +725,7 @@ html:has(.scene) .cue::after {
 
 /* Sized so the whole page fits one desktop screen without scrolling. */
 .about-photo {
+	position: relative;
 	display: block;
 	justify-self: end;
 	width: min(100%, calc((100svh - var(--nav-h) - 160px) * 1.5));
@@ -811,10 +843,41 @@ html[data-theme-switch] .nav {
 	display: none;
 }
 
-/* Pages change at once, like turning a page: no fade, so no veil over the photos. */
+/* Between pages the side bar and the paper stay. The work beside them fades
+   out, rests a moment on the empty page (ma), and the next fades in: calm,
+   with no double exposure of two layouts. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation: none;
+}
+main {
+	view-transition-name: page;
+}
+html[data-theme-switch] main {
+	view-transition-name: none;
+}
+::view-transition-group(page) {
+	animation: none;
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+	mix-blend-mode: normal;
+}
+::view-transition-old(page) {
+	animation: zen-out 0.35s var(--ease-zen) both;
+}
+::view-transition-new(page) {
+	animation: zen-in 0.6s var(--ease-zen) 0.5s both;
+}
+@keyframes zen-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes zen-in {
+	from {
+		opacity: 0;
+	}
 }
 
 /* The theme switch is a circular reveal driven from script, not a cross-fade. */
