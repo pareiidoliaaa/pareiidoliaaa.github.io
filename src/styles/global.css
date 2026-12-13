@@ -325,7 +325,7 @@ main {
 .slide.is-leaving {
 	z-index: 1;
 	opacity: 0;
-	transition: opacity 1.3s var(--ease-zen) 0.35s;
+	transition: opacity 0.9s var(--ease-zen) 0.15s;
 }
 
 /* The photo's own box, as large as fits: holds the silhouette while it loads. */
