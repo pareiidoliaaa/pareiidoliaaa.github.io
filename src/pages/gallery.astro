@@ -5,7 +5,7 @@ import { preparePhotos } from '../data/photos';
 
 const collections = await getCollections();
 const photos = await preparePhotos(await getImages(), collections, {
-	widths: [480, 800, 1200],
+	widths: [480, 800, 1200, 1800],
 	thumbWidth: 1000,
 	fullWidth: 2800,
 });

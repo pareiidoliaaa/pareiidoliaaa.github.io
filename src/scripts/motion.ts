@@ -340,8 +340,39 @@ function layoutGrid(grid: HTMLElement) {
 	const cols = W >= 760 ? 3 : W >= 480 ? 2 : 1;
 	const colW = (W - gap * (cols - 1)) / cols;
 	const heights = new Array<number>(cols).fill(0);
+	// Now and then a wide photo spans two columns: only where two neighbouring
+	// columns end level (within a hair) at the lowest point, and never too often.
+	const level = Math.max(gap * 1.5, colW * 0.08);
+	let sinceWide = 99;
 	for (const t of tiles) {
 		const ratio = parseFloat(t.style.getPropertyValue('--r')) || 1;
+		sinceWide++;
+		if (cols >= 2 && ratio >= 1.3 && sinceWide >= 5) {
+			const low = Math.min(...heights);
+			let pair = -1;
+			for (let c = 0; c < cols - 1; c++) {
+				if (heights[c] - low <= level && heights[c + 1] - low <= level) {
+					pair = c;
+					break;
+				}
+			}
+			if (pair >= 0) {
+				const w = colW * 2 + gap;
+				const top = Math.max(heights[pair], heights[pair + 1]);
+				const h = w / ratio;
+				t.style.width = `${w.toFixed(2)}px`;
+				t.style.height = `${h.toFixed(2)}px`;
+				t.style.left = `${(pair * (colW + gap)).toFixed(2)}px`;
+				t.style.top = `${top.toFixed(2)}px`;
+				heights[pair] = heights[pair + 1] = top + h + gap;
+				t.dataset.wide = '';
+				const img = t.querySelector('img');
+				if (img) img.sizes = '(min-width: 900px) 66vw, 100vw';
+				sinceWide = 0;
+				continue;
+			}
+		}
+		delete t.dataset.wide;
 		const h = colW / ratio;
 		const c = heights.indexOf(Math.min(...heights));
 		t.style.width = `${colW.toFixed(2)}px`;
