@@ -1096,6 +1096,7 @@ images:
       title: ''
       description: ''
       collections:
+        - featured
         - art
     exif:
       fNumber: 4.5
