@@ -131,8 +131,8 @@ img {
 	opacity: 0;
 	filter: blur(6px);
 	transition:
-		opacity 0.9s var(--ease-zen),
-		filter 1.2s var(--ease-zen);
+		opacity 0.6s var(--ease-zen),
+		filter 0.8s var(--ease-zen);
 }
 .js img[data-fade].is-loaded {
 	opacity: 1;
@@ -313,7 +313,7 @@ main {
 	place-items: center;
 	container-type: size;
 	opacity: 0;
-	transition: opacity 1.8s var(--ease-zen);
+	transition: opacity 1.3s var(--ease-zen);
 }
 .slide.is-on {
 	z-index: 2;
@@ -864,10 +864,10 @@ html[data-theme-switch] main {
 	mix-blend-mode: normal;
 }
 ::view-transition-old(page) {
-	animation: zen-out 0.35s var(--ease-zen) both;
+	animation: zen-out 0.25s var(--ease-zen) both;
 }
 ::view-transition-new(page) {
-	animation: zen-in 0.6s var(--ease-zen) 0.5s both;
+	animation: zen-in 0.45s var(--ease-zen) 0.32s both;
 }
 @keyframes zen-out {
 	to {
