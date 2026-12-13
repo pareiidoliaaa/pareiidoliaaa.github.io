@@ -18,7 +18,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <MainLayout description="A short, curated selection of my best photographs.">
 	{
 		photos.map((photo, i) => (
-			<section class="scene">
+			<section class={`scene ${photo.ratio < 1 ? 'is-tall' : 'is-wide'}`}>
 				<div class="scene-inner">
 					<div class="frame">
 						<a
@@ -34,7 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 							<img
 								src={photo.thumb}
 								srcset={photo.srcset}
-								sizes="(min-width: 1360px) 1280px, 100vw"
+								sizes="100vw"
 								width={photo.width}
 								height={photo.height}
 								alt=""
@@ -46,10 +46,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 						</a>
 					</div>
 					<p class="caption">
-						<span class="num">
-							{pad(i + 1)} / {pad(photos.length)}
+						<span class="idx">{pad(i + 1)}</span>
+						<span class="meta">
+							<span class="total">/ {pad(photos.length)}</span>
+							{photo.sub && <span class="sub">{photo.sub}</span>}
 						</span>
-						{photo.sub && <span>{photo.sub}</span>}
 					</p>
 				</div>
 			</section>

@@ -125,8 +125,8 @@ function updateScenes() {
 		// A dead zone keeps the photo perfectly still and sharp while it owns the screen.
 		const e = clamp((a - 0.12) / 0.88);
 		const ease = e * e * (3 - 2 * e);
-		scene.shot.style.transform = `translate3d(0, ${(-d * 34).toFixed(1)}px, 0) scale(${(1 - 0.075 * ease).toFixed(4)})`;
-		scene.shot.style.opacity = String(clamp(1 - 0.92 * ease ** 1.25).toFixed(3));
+		// Full-screen photos stay put and only dim as they leave, so no edge ever shows.
+		scene.shot.style.opacity = String(clamp(1 - 0.55 * ease ** 1.25).toFixed(3));
 		if (scene.caption) {
 			scene.caption.style.transform = `translate3d(0, ${(-d * 70).toFixed(1)}px, 0)`;
 			scene.caption.style.opacity = String(clamp(1 - 1.6 * clamp((a - 0.2) / 0.8)).toFixed(3));
