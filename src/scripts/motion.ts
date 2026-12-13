@@ -339,45 +339,89 @@ function layoutGrid(grid: HTMLElement) {
 	const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
 	const cols = W >= 760 ? 3 : W >= 480 ? 2 : 1;
 	const colW = (W - gap * (cols - 1)) / cols;
-	const heights = new Array<number>(cols).fill(0);
-	// Spotlight photos (tagged in gallery.yaml) are shown larger, across two
-	// columns, where two neighbouring columns end lowest.
-	for (const t of tiles) {
-		const ratio = parseFloat(t.style.getPropertyValue('--r')) || 1;
-		if (cols >= 2 && t.hasAttribute('data-spotlight')) {
-			let pair = 0;
-			for (let c = 1; c < cols - 1; c++) {
-				const top = Math.max(heights[c], heights[c + 1]);
-				if (top < Math.max(heights[pair], heights[pair + 1])) pair = c;
+	const ratioOf = (t: HTMLElement) => parseFloat(t.style.getPropertyValue('--r')) || 1;
+
+	// Spotlight photos (tagged in gallery.yaml) are shown across two columns.
+	// They are not forced into their place in the order: each settles at the
+	// moment two neighbouring columns end most nearly level, so neither column
+	// is left with a gap above it. Not in the first rows, and spaced apart.
+	const spots = cols >= 2 ? tiles.filter((t) => t.hasAttribute('data-spotlight')) : [];
+	const rest = tiles.filter((t) => !spots.includes(t));
+	const level = Math.max(4, gap * 0.75);
+	const start = cols * 2;
+	const spacing = 9;
+
+	// Lays the photos out, with spotlight photos inserted before the given steps.
+	// With apply false it only measures: for each step, how level the most level
+	// pair of neighbouring columns is at that moment.
+	const run = (plan: Map<number, HTMLElement>, apply: boolean) => {
+		const heights = new Array<number>(cols).fill(0);
+		const last: (HTMLElement | null)[] = new Array(cols).fill(null);
+		const levelness: { c: number; diff: number }[] = [];
+		const put = (t: HTMLElement, c: number, span: number) => {
+			const w = colW * span + gap * (span - 1);
+			const top = Math.max(...heights.slice(c, c + span));
+			// Under a spotlight, the photo above the shorter side grows by the few
+			// pixels it lacks (its edges crop a hair), so both sides meet one line.
+			if (span > 1 && apply) {
+				for (let i = c; i < c + span; i++) {
+					const above = last[i];
+					const lack = top - heights[i];
+					if (above && lack > 0.5 && lack < parseFloat(above.style.height) * 0.2) {
+						above.style.height = `${(parseFloat(above.style.height) + lack).toFixed(2)}px`;
+					}
+				}
 			}
-			{
-				const w = colW * 2 + gap;
-				const top = Math.max(heights[pair], heights[pair + 1]);
-				const h = w / ratio;
-				t.style.width = `${w.toFixed(2)}px`;
-				t.style.height = `${h.toFixed(2)}px`;
-				t.style.left = `${(pair * (colW + gap)).toFixed(2)}px`;
-				t.style.top = `${top.toFixed(2)}px`;
-				heights[pair] = heights[pair + 1] = top + h + gap;
+			const h = w / ratioOf(t);
+			for (let i = c; i < c + span; i++) {
+				heights[i] = top + h + gap;
+				last[i] = t;
+			}
+			if (!apply) return;
+			t.style.width = `${w.toFixed(2)}px`;
+			t.style.height = `${h.toFixed(2)}px`;
+			t.style.left = `${(c * (colW + gap)).toFixed(2)}px`;
+			t.style.top = `${top.toFixed(2)}px`;
+			const img = t.querySelector('img');
+			if (span > 1) {
 				t.dataset.wide = '';
-				const img = t.querySelector('img');
 				if (img) img.sizes = '(min-width: 900px) 66vw, 100vw';
-				continue;
+			} else delete t.dataset.wide;
+		};
+		const mostLevel = () => {
+			let best = { c: 0, diff: Infinity };
+			for (let c = 0; c < cols - 1; c++) {
+				const diff = Math.abs(heights[c] - heights[c + 1]);
+				if (diff < best.diff - 0.5) best = { c, diff };
 			}
-		}
-		delete t.dataset.wide;
-		const h = colW / ratio;
-		const c = heights.indexOf(Math.min(...heights));
-		t.style.width = `${colW.toFixed(2)}px`;
-		t.style.height = `${h.toFixed(2)}px`;
-		t.style.left = `${(c * (colW + gap)).toFixed(2)}px`;
-		t.style.top = `${heights[c].toFixed(2)}px`;
-		heights[c] += h + gap;
+			return best;
+		};
+		rest.forEach((t, k) => {
+			levelness[k] = mostLevel();
+			const spot = plan.get(k);
+			if (spot) put(spot, mostLevel().c, 2);
+			put(t, heights.indexOf(Math.min(...heights)), 1);
+		});
+		return { heights, levelness };
+	};
+
+	const plan = new Map<number, HTMLElement>();
+	for (const spot of spots) {
+		const { levelness } = run(plan, false);
+		const free = (k: number) => [...plan.keys()].every((p) => Math.abs(p - k) >= spacing);
+		const steps = levelness
+			.map((l, k) => ({ k, diff: l.diff }))
+			.filter((s) => s.k >= start && free(s.k));
+		if (!steps.length) break;
+		// The first truly level moment; failing that, the most level one.
+		const pick =
+			steps.find((s) => s.diff <= level) ?? steps.reduce((a, b) => (b.diff < a.diff ? b : a));
+		plan.set(pick.k, spot);
 	}
+	const { heights } = run(plan, true);
 	grid.style.height = `${Math.max(0, Math.max(...heights) - gap)}px`;
 	grid.setAttribute('data-masonry', '');
 }
-
 /* ───────── boot ───────── */
 
 let bound = false;
