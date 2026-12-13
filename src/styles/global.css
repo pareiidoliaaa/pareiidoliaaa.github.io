@@ -305,16 +305,29 @@ main {
 	cursor: pointer;
 }
 
-/* One window holds the photos and changes its shape from one to the next,
-   the photos crossfading inside it: nothing is ever left standing outside
-   the frame, and each photo ends uncropped at its own proportions. */
+/* One window holds the photos and slowly changes its shape from one to the
+   next. The photos never overlap: the old one fades from the window first,
+   the empty window (a shade deeper than the paper) keeps reshaping, and the
+   next appears in it. No double exposure, nothing left outside the frame,
+   and each photo ends uncropped at its own proportions. */
 @property --wr {
 	syntax: '<number>';
 	inherits: true;
 	initial-value: 1;
 }
 .stage {
-	transition: --wr 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+	container-type: size;
+	transition: --wr 2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.stage::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: min(100cqw, calc(100cqh * var(--wr)));
+	aspect-ratio: var(--wr);
+	translate: -50% -50%;
+	background: var(--surface);
 }
 
 .slide {
@@ -325,20 +338,17 @@ main {
 	place-items: center;
 	container-type: size;
 	opacity: 0;
-	transition: opacity 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+	transition: opacity 0.9s cubic-bezier(0.4, 0, 1, 1);
 }
 .slide.is-on {
 	z-index: 2;
 	opacity: 1;
+	transition: opacity 1.2s cubic-bezier(0, 0, 0.2, 1) 0.8s;
 }
-/* The photo going away stays solid under the one fading in, inside the same
-   window, so the paper never shows through. */
 .slide.is-leaving {
 	z-index: 1;
-	opacity: 1;
-	transition: none;
+	opacity: 0;
 }
-
 /* The window: as large as fits, in the current photo's proportions. */
 .pic {
 	position: relative;
