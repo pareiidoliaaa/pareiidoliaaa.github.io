@@ -14,8 +14,8 @@ const photos = await preparePhotos(selected, collections, {
 });
 ---
 
-<MainLayout description="A short, curated selection of my best photographs.">
-	<div class="stage" data-slideshow role="region" aria-label="Best photographs">
+<MainLayout description="A short selection of my photographs.">
+	<div class="stage" data-slideshow role="region" aria-label="Selected photographs">
 		{
 			photos.map((photo, i) => (
 				<figure class={`slide${i === 0 ? ' is-on' : ''}`} aria-hidden={i === 0 ? 'false' : 'true'}>
