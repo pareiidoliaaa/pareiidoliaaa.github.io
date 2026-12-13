@@ -15,7 +15,8 @@ let revealObserver: IntersectionObserver | null = null;
 function initReveal() {
 	revealObserver?.disconnect();
 	const targets = $$<HTMLElement>('[data-reveal]:not(.in)');
-	if (reduced()) {
+	// Text and tiles are simply there, like a printed page: no slide-in.
+	if (targets.length) {
 		targets.forEach((el) => el.classList.add('in'));
 		return;
 	}
@@ -47,8 +48,11 @@ function initImages() {
 	$$<HTMLImageElement>('img[data-fade]').forEach((img) => {
 		if (img.classList.contains('is-loaded')) return;
 		const done = () => img.classList.add('is-loaded');
-		if (img.complete && img.naturalWidth > 0) requestAnimationFrame(done);
-		else {
+		// A photo that is already here just appears; only one still loading fades in.
+		if (img.complete && img.naturalWidth > 0) {
+			img.classList.add('instant');
+			done();
+		} else {
 			img.addEventListener('load', done, { once: true });
 			img.addEventListener('error', done, { once: true });
 		}

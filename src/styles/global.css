@@ -124,23 +124,19 @@ img {
 /* Images fade in once decoded instead of popping. */
 .js img[data-fade] {
 	opacity: 0;
-	transition: opacity 0.9s var(--ease-out);
+	transition: opacity 0.45s var(--ease-out);
 }
 .js img[data-fade].is-loaded {
 	opacity: 1;
 }
+.js img[data-fade].instant {
+	transition: none;
+}
 
 /* Elements revealed as they enter the viewport. */
+/* Text and photos are simply there when a page opens, like a printed page. */
 .js [data-reveal] {
-	opacity: 0;
-	transform: translateY(22px);
-}
-.js [data-reveal].in {
 	opacity: 1;
-	transform: none;
-	transition:
-		opacity 1s var(--ease-out) var(--d, 0ms),
-		transform 1.2s var(--ease-out) var(--d, 0ms);
 }
 
 /* ───────────── navigation ───────────── */
@@ -285,7 +281,6 @@ main {
 	bottom: 18px;
 	left: var(--side);
 	cursor: pointer;
-	animation: enter 1.6s var(--ease-out) both;
 }
 
 .slide {
@@ -534,7 +529,6 @@ html:has(.scene) .cue::after {
 	flex-shrink: 1;
 	min-width: 0;
 	overflow: hidden;
-	border-radius: 3px;
 	background: var(--surface);
 	cursor: zoom-in;
 	color: #fff;
@@ -704,9 +698,7 @@ html:has(.scene) .cue::after {
 	justify-self: end;
 	width: min(100%, calc((100svh - var(--nav-h) - 160px) * 1.5));
 	overflow: hidden;
-	border-radius: 3px;
 	background: var(--surface);
-	box-shadow: var(--shadow);
 	aspect-ratio: 3 / 2;
 	cursor: zoom-in;
 }
@@ -819,11 +811,10 @@ html[data-theme-switch] .nav {
 	display: none;
 }
 
-::view-transition-old(root) {
-	animation: page-out 0.28s var(--ease-out) both;
-}
+/* Pages change at once, like turning a page: no fade, so no veil over the photos. */
+::view-transition-old(root),
 ::view-transition-new(root) {
-	animation: page-in 0.7s var(--ease-out) 0.06s both;
+	animation: none;
 }
 
 /* The theme switch is a circular reveal driven from script, not a cross-fade. */
