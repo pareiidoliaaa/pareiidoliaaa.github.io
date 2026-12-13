@@ -54,10 +54,17 @@ const photos = await preparePhotos(selected, collections, {
 
 	function show(n: number) {
 		if (!slides.length) return;
-		slides[index].classList.remove('is-on');
-		slides[index].setAttribute('aria-hidden', 'true');
+		const prev = slides[index];
+		slides.forEach((s) => s.classList.remove('is-leaving'));
+		prev.classList.remove('is-on');
+		prev.classList.add('is-leaving');
+		prev.setAttribute('aria-hidden', 'true');
 		index = (n + slides.length) % slides.length;
 		const next = slides[index];
+		// Once the new photo is fully in, the old one can go.
+		next.addEventListener('transitionend', () => prev.classList.remove('is-leaving'), {
+			once: true,
+		});
 		// Make sure the next photo loads before its turn comes.
 		const after = slides[(index + 1) % slides.length].querySelector('img');
 		if (after) after.loading = 'eager';

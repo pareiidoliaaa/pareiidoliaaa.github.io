@@ -5,13 +5,13 @@
 	--font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-	--bg: #e9eded;
-	--fg: #1b1d1d;
-	--fg-soft: #5d6363;
-	--line: #d5dbdb;
-	--surface: #e1e6e6;
-	--raised: #ffffff;
-	--accent: #141413;
+	--bg: #f1ebe0;
+	--fg: #2a2520;
+	--fg-soft: #7a7064;
+	--line: #e0d6c5;
+	--surface: #e8dfcf;
+	--raised: #f9f5ee;
+	--accent: #2a2520;
 	--shadow: 0 30px 60px -36px rgba(20, 20, 19, 0.35), 0 10px 24px -14px rgba(20, 20, 19, 0.2);
 
 	/* Apple-style curves: a long, soft landing and a gentle spring. */
@@ -280,7 +280,15 @@ main {
 	transition: opacity 1.6s var(--ease-out);
 }
 .slide.is-on {
+	z-index: 2;
 	opacity: 1;
+}
+/* The photo going away stays solid underneath while the next one fades in over it,
+   so the background never flashes through. */
+.slide.is-leaving {
+	z-index: 1;
+	opacity: 1;
+	transition: none;
 }
 
 .slide img {
@@ -881,9 +889,45 @@ html[data-theme-switch]::view-transition-new(root) {
 		color: var(--fg);
 	}
 
+	.nav-right {
+		flex: 1;
+	}
+	.theme-toggle {
+		margin-top: auto;
+	}
+
+	/* Gallery filters move into the side column, under the menu, as a quiet list. */
+	.page-head .seg {
+		position: fixed;
+		z-index: 51;
+		top: 222px;
+		left: clamp(28px, 2.6vw, 50px);
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		padding: 0 0 0 12px;
+		border-left: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+		overflow: visible;
+	}
+	.page-head .seg .thumb {
+		display: none;
+	}
+	.page-head .seg button {
+		padding: 1px 0;
+		border-radius: 0;
+		font-family: var(--font-serif);
+		font-size: 14px;
+	}
+	.page-head .seg button[aria-pressed='true'] {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+
 	.nav-copy {
 		display: block;
-		margin-top: auto;
 		font-family: var(--font-serif);
 		font-size: 13px;
 		color: var(--fg-soft);

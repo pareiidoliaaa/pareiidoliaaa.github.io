@@ -332,7 +332,7 @@ function layoutGrid(grid: HTMLElement) {
 	const W = grid.clientWidth;
 	if (!W) return;
 	const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-	const cols = W >= 1100 ? 3 : W >= 600 ? 2 : 1;
+	const cols = W >= 760 ? 3 : W >= 480 ? 2 : 1;
 	const colW = (W - gap * (cols - 1)) / cols;
 	const heights = new Array<number>(cols).fill(0);
 	for (const t of tiles) {
