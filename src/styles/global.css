@@ -5,11 +5,11 @@
 	--font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-	--bg: #faf9f5;
-	--fg: #141413;
-	--fg-soft: #5e5d59;
-	--line: #e3e0d6;
-	--surface: #f2f0e9;
+	--bg: #e9eded;
+	--fg: #1b1d1d;
+	--fg-soft: #5d6363;
+	--line: #d5dbdb;
+	--surface: #e1e6e6;
 	--raised: #ffffff;
 	--accent: #141413;
 	--shadow: 0 30px 60px -36px rgba(20, 20, 19, 0.35), 0 10px 24px -14px rgba(20, 20, 19, 0.2);
@@ -19,6 +19,7 @@
 	--ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
 	--nav-h: 56px;
+	--side: 0px;
 	--pad: clamp(20px, 4vw, 48px);
 	color-scheme: light;
 }
@@ -260,182 +261,37 @@ main {
 }
 
 /* ───────────── best photos (home) ───────────── */
-/* The best photos hang in a dark viewing room, one per screen, as large as the
-   screen allows. A photo shaped like the screen fills it edge to edge; a tall
-   one stands full height beside its number, alternating sides like a book. */
-html:has(.scene) {
-	--room: #0e0e0d;
-	scroll-snap-type: y proximity;
-	background: var(--room);
-}
-html:has(.scene) body {
-	background: var(--room);
-	color: #f3f1ea;
+/* The best photos: one at a time, crossfading, as large as the space allows. */
+.stage {
+	position: fixed;
+	top: 18px;
+	right: 18px;
+	bottom: 18px;
+	left: var(--side);
+	cursor: pointer;
+	animation: enter 1.6s var(--ease-out) both;
 }
 
-.scene {
-	position: relative;
-	height: 100svh;
-	min-height: 420px;
-	overflow: hidden;
-	background: var(--room);
-	scroll-snap-align: start;
-}
-
-.scene-inner,
-.frame,
-.shot {
+.slide {
 	position: absolute;
 	inset: 0;
+	margin: 0;
+	opacity: 0;
+	transition: opacity 1.6s var(--ease-out);
+}
+.slide.is-on {
+	opacity: 1;
 }
 
-/* The outer element owns the entrance animation, the inner ones are driven by scroll. */
-.frame {
-	animation: enter 1.5s var(--ease-out) both;
-}
-
-.shot {
-	display: block;
-	cursor: zoom-in;
-	will-change: opacity;
-}
-
-.shot img {
+.slide img {
 	width: 100%;
 	height: 100%;
 	max-width: none;
-	object-fit: cover;
+	object-fit: contain;
 }
 
-/* Number, count and collection: a quiet, printed-page caption. */
-.caption {
-	position: absolute;
-	left: var(--pad);
-	bottom: clamp(28px, 5vh, 56px);
-	z-index: 2;
-	display: flex;
-	align-items: flex-end;
-	gap: 14px;
-	color: #fff;
-	pointer-events: none;
-	will-change: transform, opacity;
-}
-.caption .idx {
-	font-family: var(--font-serif);
-	font-size: clamp(36px, 3.8vw, 60px);
-	font-weight: 400;
-	line-height: 0.8;
-	letter-spacing: -0.03em;
-}
-.caption .meta {
-	display: grid;
-	gap: 4px;
-	padding-bottom: 2px;
-}
-.caption .total,
-.caption .sub {
-	font-family: var(--font-mono);
-	font-size: 11px;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	line-height: 1;
-}
-.caption .total {
-	color: rgba(255, 255, 255, 0.5);
-}
-.caption .sub {
-	color: rgba(255, 255, 255, 0.85);
-}
-
-/* Edge-to-edge photos get a soft shade under the caption and the bar. */
-.scene.is-wide::before,
-.scene.is-wide::after {
-	content: '';
-	position: absolute;
-	inset-inline: 0;
-	z-index: 1;
-	pointer-events: none;
-}
-.scene.is-wide::before {
-	top: 0;
-	height: 140px;
-	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent);
-}
-.scene.is-wide::after {
-	bottom: 0;
-	height: 220px;
-	background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
-}
-
-/* Wide screens: a tall photo stands full height in the middle, its caption in the open side. */
-@media (min-aspect-ratio: 1/1) {
-	.scene.is-tall .shot {
-		inset: var(--nav-h) var(--pad);
-	}
-	.scene.is-tall .shot img {
-		object-fit: contain;
-	}
-	.scene.is-tall .caption {
-		left: var(--pad);
-	}
-	.scene.is-tall:nth-of-type(even) .caption {
-		left: auto;
-		right: calc(var(--pad) + 36px);
-		flex-direction: row-reverse;
-		text-align: right;
-	}
-}
-
-/* Tall screens (phones): every photo is shown whole, centred, caption below it. */
-@media (max-aspect-ratio: 1/1) {
-	.scene .shot {
-		inset: var(--nav-h) 0 calc(var(--nav-h) + 48px);
-	}
-	.scene .shot img {
-		object-fit: contain;
-	}
-	.scene.is-wide::before,
-	.scene.is-wide::after {
-		display: none;
-	}
-}
-
-/* Over the room the bar is see-through with light text. */
-html:has(.scene) .nav {
-	background: none;
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
-	color: #fff;
-}
-html:has(.scene) .nav::after {
-	opacity: 0;
-}
-html:has(.scene) .menu a {
-	color: rgba(255, 255, 255, 0.62);
-}
-html:has(.scene) .menu a:hover,
-html:has(.scene) .menu a[aria-current='page'] {
-	color: #fff;
-}
-html:has(.scene) .menu .indicator {
-	background: #fff;
-}
-html:has(.scene) .theme-toggle {
-	background: rgba(255, 255, 255, 0.08);
-	border-color: rgba(255, 255, 255, 0.22);
-	color: #fff;
-}
-html:has(.scene) .footer {
-	color: rgba(255, 255, 255, 0.45);
-	border-top-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Only the first scene plays the long entrance; the later ones are scroll driven. */
-.scene:not(:first-of-type) .frame {
-	animation: none;
-}
-.scene:first-of-type .caption {
-	animation: rise 1.2s var(--ease-out) 0.55s backwards;
+html:has(.stage) .footer {
+	display: none;
 }
 @keyframes enter {
 	from {
@@ -951,5 +807,104 @@ html[data-theme-switch]::view-transition-new(root) {
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		transition-delay: 0s !important;
+	}
+}
+
+/* ───────────── side bar layout (wide screens) ─────────────
+   Name, menu and copyright stand in a quiet column on the left; the work
+   fills the rest. Narrow screens keep the bar across the top. */
+@media (min-width: 900px) {
+	:root {
+		--nav-h: 0px;
+		--side: clamp(220px, 19vw, 340px);
+	}
+
+	.nav {
+		inset: 0 auto 0 0;
+		width: var(--side);
+		height: auto;
+		align-items: stretch;
+		background: none;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	.nav::after {
+		display: none;
+	}
+
+	.nav-inner {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		gap: 44px;
+		padding: 46px 32px 30px clamp(28px, 2.6vw, 50px);
+	}
+
+	.brand {
+		font-size: 20px;
+		font-weight: 400;
+		letter-spacing: 0.005em;
+	}
+
+	.nav-right {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 44px;
+	}
+
+	.menu {
+		flex-direction: column;
+		gap: 4px;
+		font-family: var(--font-serif);
+		font-size: 15px;
+	}
+	.menu a {
+		padding: 0;
+	}
+	.menu a[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+	.menu .indicator {
+		display: none;
+	}
+
+	.theme-toggle {
+		width: auto;
+		height: auto;
+		border: 0;
+		background: none;
+		color: var(--fg-soft);
+	}
+	.theme-toggle:hover {
+		color: var(--fg);
+	}
+
+	.nav-copy {
+		display: block;
+		margin-top: auto;
+		font-family: var(--font-serif);
+		font-size: 13px;
+		color: var(--fg-soft);
+	}
+
+	main {
+		margin-left: var(--side);
+	}
+	.footer {
+		display: none;
+	}
+}
+
+@media (max-width: 899px) {
+	.nav-copy {
+		display: none;
+	}
+	.stage {
+		top: calc(var(--nav-h) + 8px);
+		right: 12px;
+		bottom: 24px;
+		left: 12px;
 	}
 }

@@ -12,63 +12,84 @@ const photos = await preparePhotos(selected, collections, {
 	thumbWidth: 1400,
 	fullWidth: 2800,
 });
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <MainLayout description="A short, curated selection of my best photographs.">
-	{
-		photos.map((photo, i) => (
-			<section class={`scene ${photo.ratio < 1 ? 'is-tall' : 'is-wide'}`}>
-				<div class="scene-inner">
-					<div class="frame">
-						<a
-							class="shot"
-							href={photo.full}
-							data-lightbox
-							data-full={photo.full}
-							data-w={photo.width}
-							data-h={photo.height}
-							data-sub={photo.sub}
-							aria-label="View photo full screen"
-						>
-							<img
-								src={photo.thumb}
-								srcset={photo.srcset}
-								sizes="100vw"
-								width={photo.width}
-								height={photo.height}
-								alt=""
-								data-fade
-								loading={i === 0 ? 'eager' : 'lazy'}
-								fetchpriority={i === 0 ? 'high' : undefined}
-								decoding="async"
-							/>
-						</a>
-					</div>
-					<p class="caption">
-						<span class="idx">{pad(i + 1)}</span>
-						<span class="meta">
-							<span class="total">/ {pad(photos.length)}</span>
-							{photo.sub && <span class="sub">{photo.sub}</span>}
-						</span>
-					</p>
-				</div>
-			</section>
-		))
+	<div class="stage" data-slideshow role="region" aria-label="Best photographs">
+		{
+			photos.map((photo, i) => (
+				<figure class={`slide${i === 0 ? ' is-on' : ''}`} aria-hidden={i === 0 ? 'false' : 'true'}>
+					<img
+						src={photo.thumb}
+						srcset={photo.srcset}
+						sizes="(min-width: 900px) 80vw, 100vw"
+						width={photo.width}
+						height={photo.height}
+						alt=""
+						loading={i < 2 ? 'eager' : 'lazy'}
+						fetchpriority={i === 0 ? 'high' : undefined}
+						decoding="async"
+					/>
+				</figure>
+			))
+		}
+	</div>
+</MainLayout>
+
+<script>
+	// One photo at a time, crossfading on its own; a click or the arrow keys move on.
+	const DELAY = 5500;
+	let slides: HTMLElement[] = [];
+	let index = 0;
+	let timer: number | undefined;
+
+	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function schedule() {
+		window.clearTimeout(timer);
+		if (slides.length > 1 && !still() && !document.hidden) {
+			timer = window.setTimeout(() => show(index + 1), DELAY);
+		}
 	}
 
-	{
-		photos.length > 1 && (
-			<nav class="dots" aria-label="Photos">
-				{photos.map((photo, i) => (
-					<button
-						type="button"
-						aria-label={`Go to photo ${i + 1}`}
-						aria-current={i === 0 ? 'true' : 'false'}
-					/>
-				))}
-			</nav>
-		)
+	function show(n: number) {
+		if (!slides.length) return;
+		slides[index].classList.remove('is-on');
+		slides[index].setAttribute('aria-hidden', 'true');
+		index = (n + slides.length) % slides.length;
+		const next = slides[index];
+		// Make sure the next photo loads before its turn comes.
+		const after = slides[(index + 1) % slides.length].querySelector('img');
+		if (after) after.loading = 'eager';
+		next.classList.add('is-on');
+		next.setAttribute('aria-hidden', 'false');
+		schedule();
 	}
-	<div class="cue" aria-hidden="true"></div>
-</MainLayout>
+
+	function init() {
+		const stage = document.querySelector<HTMLElement>('[data-slideshow]');
+		slides = stage ? [...stage.querySelectorAll<HTMLElement>('.slide')] : [];
+		index = 0;
+		if (!stage) return;
+		stage.addEventListener('click', () => show(index + 1));
+		schedule();
+	}
+
+	window.addEventListener('keydown', (e) => {
+		if (!slides.length || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (document.querySelector('.lightbox[open], dialog[open]')) return;
+		if (e.key === 'ArrowRight' || e.key === ' ') {
+			e.preventDefault();
+			show(index + 1);
+		} else if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			show(index - 1);
+		}
+	});
+	document.addEventListener('visibilitychange', schedule);
+	document.addEventListener('astro:page-load', init);
+	document.addEventListener('astro:before-swap', () => {
+		window.clearTimeout(timer);
+		slides = [];
+	});
+</script>
