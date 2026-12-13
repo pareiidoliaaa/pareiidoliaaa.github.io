@@ -1052,3 +1052,55 @@ images:
       model: PEN-F
       shutterSpeed: 400
       lensModel: LEICA DG SUMMILUX 15/F1.7
+  - path: art/P1010052.jpg
+    meta:
+      title: ''
+      description: ''
+      collections:
+        - art
+    exif:
+      fNumber: 5.6
+      focalLength: 56
+      iso: 250
+      model: PEN-F
+      shutterSpeed: 400
+      lensModel: LUMIX G VARIO 35-100/F2.8
+  - path: art/P1011093.jpg
+    meta:
+      title: ''
+      description: ''
+      collections:
+        - art
+    exif:
+      fNumber: 3.2
+      focalLength: 17
+      iso: 200
+      model: PEN-F
+      shutterSpeed: 200
+      lensModel: OLYMPUS M.17mm F1.8
+  - path: art/P1011126.jpg
+    meta:
+      title: ''
+      description: ''
+      collections:
+        - art
+    exif:
+      fNumber: 2.5
+      focalLength: 17
+      iso: 200
+      model: PEN-F
+      shutterSpeed: 125
+      lensModel: OLYMPUS M.17mm F1.8
+  - path: art/P1011184.jpg
+    meta:
+      title: ''
+      description: ''
+      collections:
+        - art
+    exif:
+      fNumber: 4.5
+      focalLength: 17
+      iso: 200
+      model: PEN-F
+      shutterSpeed: 400
+      lensModel: OLYMPUS M.17mm F1.8
